@@ -227,7 +227,19 @@ function y() {
 }
 
 fm() {
+  local -a before after new
+  local i
+  before=(${(f)"$(wmctrl -lx | awk '$3 == "nemo.Nemo" {print $1}')"})
   nemo . >/dev/null 2>&1 &!
+  for i in {1..50}; do
+    after=(${(f)"$(wmctrl -lx | awk '$3 == "nemo.Nemo" {print $1}')"})
+    new=(${after:|before})
+    if (( $#new )); then
+      wmctrl -ia $new[-1]
+      return
+    fi
+    sleep 0.1
+  done
 }
 
 
